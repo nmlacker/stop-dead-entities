@@ -1,5 +1,5 @@
 """Runs the test mod in a hidden game with its own folder. Usage: python run_test.py <game_dir> <minimal|full> [a|b]
-Parts a (targeting) and b (everything else) are independent and can run side by side."""
+Parts a (targeting) b (visuals, sounds) and r (entity list) are independent and can run side by side."""
 import json, os, pathlib, shutil, subprocess, sys, time
 sys.argv, args = sys.argv[:1], sys.argv[1:]
 import importlib.util

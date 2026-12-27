@@ -1,12 +1,15 @@
 package local.stopdeadentities;
 
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.function.Consumer;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 
 public final class ConfigScreen {
     private ConfigScreen() {}
@@ -50,11 +53,20 @@ public final class ConfigScreen {
         slider(sound, e, "soundFade", c.soundFadeTicks, 0, 100, d.soundFadeTicks, v -> c.soundFadeTicks = v);
         toggle(sound, e, "soundPitch", c.soundPitchDrop, d.soundPitchDrop, v -> c.soundPitchDrop = v);
 
-        ConfigCategory filter = builder.getOrCreateCategory(text("filter"));
+        ConfigCategory filter = builder.getOrCreateCategory(text("entityList"));
+        filter.addEntry(e.startEnumSelector(text("listMode"), Config.ListMode.class, c.entityListMode).setDefaultValue(d.entityListMode)
+            .setEnumNameProvider(v -> text("listMode." + v.name())).setTooltip(text("listMode.tip")).setSaveConsumer(v -> c.entityListMode = v).build());
         toggle(filter, e, "affectPlayers", c.affectPlayers, d.affectPlayers, v -> c.affectPlayers = v);
         toggle(filter, e, "affectBosses", c.affectBosses, d.affectBosses, v -> c.affectBosses = v);
-        filter.addEntry(e.startStrList(text("excluded"), c.excludedEntities).setDefaultValue(d.excludedEntities)
-            .setTooltip(text("excluded.tip")).setSaveConsumer(v -> c.excludedEntities = new ArrayList<>(v)).build());
+        BuiltInRegistries.ENTITY_TYPE.stream().filter(DefaultAttributes::hasSupplier) // living entities only
+            .sorted(Comparator.comparing(type -> type.getDescription().getString(), String.CASE_INSENSITIVE_ORDER))
+            .forEach(type -> {
+                String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+                filter.addEntry(e.startBooleanToggle(type.getDescription(), c.entityList.contains(id)).setDefaultValue(false)
+                    .setYesNoTextSupplier(on -> text(on ? "listed" : "notListed").copy().withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY))
+                    .setTooltip(Component.literal(id))
+                    .setSaveConsumer(on -> { if (on) c.entityList.add(id); else c.entityList.remove(id); }).build());
+            });
         return builder.build();
     }
 }

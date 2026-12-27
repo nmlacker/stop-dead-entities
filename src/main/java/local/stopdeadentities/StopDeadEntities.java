@@ -29,10 +29,12 @@ public final class StopDeadEntities implements ClientModInitializer {
         if (!(entity instanceof LivingEntity living) || !living.isDeadOrDying()) return false;
         Config config = Config.get();
         if (!config.enabled) return false;
+        boolean listed = config.entityList.contains(BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()).toString());
+        // A whitelist is a complete choice, so the player and boss switches only narrow the blacklist.
+        if (config.entityListMode == Config.ListMode.WHITELIST) return listed;
         if (living instanceof Player && !config.affectPlayers) return false;
         if ((living instanceof EnderDragon || living instanceof WitherBoss) && !config.affectBosses) return false;
-        return config.excludedEntities.isEmpty()
-            || !config.excludedEntities.contains(BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()).toString());
+        return !listed;
     }
 
     /** Wraps the crosshair's entity filter so that it skips corpses. */

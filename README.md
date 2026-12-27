@@ -10,7 +10,7 @@ In vanilla, a dying mob stays targetable for its whole one-second death animatio
 - **When an entity dies:** keep the vanilla animation, fade it out (delay, duration and curve), or hide it instantly.
 - **Extras:** turn off the tip-over, red tint and poof particles.
 - **Sounds:** a mob's leftover sounds fade out when it dies. Death sounds still play.
-- **Filters:** include or skip players and bosses, and exclude entities by ID.
+- **Entity list:** pick mobs from a searchable list, used as a blacklist (everything except these) or a whitelist (only these). In blacklist mode, players and bosses also have their own switches.
 
 Change settings through Mod Menu, or in `config/stopdeadentities.json`.
 

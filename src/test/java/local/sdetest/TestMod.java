@@ -96,15 +96,17 @@ public final class TestMod implements ClientModInitializer {
         for (String c : new String[]{"gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule mob_drops false", "time set 6000", "tp @a 0.5 -60 0.5 0 5", "effect give @a resistance infinite 5 true"}) cmd(c);
         ticks(20); clear();
 
+        if (System.getProperty("sde.part", "").equals("r")) { entityList(); screen(); log("done"); return; }
         String part = System.getProperty("sde.part", "");
         if (!part.equals("b")) { targeting(); spear(); }
+        if (part.isEmpty()) entityList();
         if (!part.equals("a")) { filters(); visuals(); particles(); sounds(); screen(); }
         log("done");
     }
 
     private Config cfg(Config.Visual v, boolean click) {
         Config c = Config.get(); c.enabled = true; c.visual = v; c.clickThrough = click; c.fadeDelayTicks = 0; c.fadeDurationTicks = 20;
-        c.fadeCurve = Config.Curve.LINEAR; c.removeTipOver = c.removeRedTint = c.removePoofParticles = false; c.affectBosses = false; c.affectPlayers = true; c.excludedEntities.clear();
+        c.fadeCurve = Config.Curve.LINEAR; c.removeTipOver = c.removeRedTint = c.removePoofParticles = false; c.affectBosses = false; c.affectPlayers = true; c.entityList.clear(); c.entityListMode = Config.ListMode.BLACKLIST;
         return c;
     }
     private String target() {
@@ -160,7 +162,7 @@ public final class TestMod implements ClientModInitializer {
         cmd("damage @e[type=creeper,limit=1] 1000"); cmd("data modify entity @e[type=wither,limit=1] Health set value 0f"); ticks(3);
         on(() -> { Entity w = tagged("w"), k = tagged("c");
             check("dying creeper handled", StopDeadEntities.handles(k), k);
-            c.excludedEntities.add("minecraft:creeper"); check("excluded creeper left alone", !StopDeadEntities.handles(k), "");
+            c.entityList.add("minecraft:creeper"); check("excluded creeper left alone", !StopDeadEntities.handles(k), "");
             check("dying boss left alone by default", w instanceof LivingEntity l && l.isDeadOrDying() && !StopDeadEntities.handles(w), w);
             c.affectBosses = true; check("dying boss handled when enabled", StopDeadEntities.handles(w), "");
             check("live player not handled", !StopDeadEntities.handles(mc().player), ""); return null; });
@@ -231,8 +233,54 @@ public final class TestMod implements ClientModInitializer {
         }
     }
 
+    /** Flips a switch and picks a mode in the real settings screen, saves, then reloads the file from disk. */
+    private void choose(Config.ListMode mode, String entityName) throws Exception {
+        on(() -> { mc().setScreen(ConfigScreen.create(null)); return null; }); ticks(4);
+        on(() -> { var sc = (me.shedaniel.clothconfig2.gui.AbstractConfigScreen) mc().screen; int hits = 0;
+            for (var list : sc.getCategorizedEntries().values()) for (var e : list) {
+                boolean modeRow = e instanceof me.shedaniel.clothconfig2.gui.entries.EnumListEntry<?> m && m.getValue() instanceof Config.ListMode;
+                boolean mobRow = e instanceof me.shedaniel.clothconfig2.gui.entries.BooleanListEntry && e.getFieldName().getString().equals(entityName);
+                if (!modeRow && !mobRow) continue;
+                hits++;
+                if (modeRow && e.getValue() == mode) continue;
+                var button = (net.minecraft.client.gui.components.Button) e.children().get(0);
+                button.onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0));
+            }
+            if (hits != 2) log("FAIL settings rows found: " + hits);
+            sc.saveAll(false); mc().setScreen(null);
+            var f = Config.class.getDeclaredField("instance"); f.setAccessible(true); f.set(null, null); return null; });
+    }
+
+    private void entityList() throws Exception {
+        on(() -> { cfg(Config.Visual.FADE, true); return null; });
+        for (Config.ListMode mode : Config.ListMode.values()) {
+            on(() -> { Config.get().entityList.clear(); return null; });
+            choose(mode, "Creeper");
+            check(mode + " saved from the screen", on(() -> Config.get().entityListMode == mode && Config.get().entityList.equals(Set.of("minecraft:creeper"))), Config.get().entityList);
+            boolean white = mode == Config.ListMode.WHITELIST;
+            for (String type : new String[]{"creeper", "zombie"}) {
+                boolean affected = type.equals("creeper") == white;
+                summon(type, 0.5, 2.0, "front", ""); summon("husk", 0.5, 2.9, "back", ""); ticks(14);
+                cmd("damage @e[type=" + type + ",limit=1] 1000"); ticks(5);
+                String t = target(); float o = on(() -> StopDeadEntities.opacity((LivingEntity) tagged("front"), 1));
+                check(mode + " [creeper]: " + type + (affected ? " affected" : " left alone"), t.equals(affected ? "back" : "front") && (o < 1) == affected, "target " + t + ", opacity " + o);
+                clear();
+            }
+        }
+        summon("wither", 6, 12, "w", ""); ticks(12); cmd("data modify entity @e[type=wither,limit=1] Health set value 0f"); ticks(3);
+        on(() -> { Config c = Config.get(); c.affectBosses = false; boolean before = StopDeadEntities.handles(tagged("w")); c.entityList.add("minecraft:wither");
+            check("WHITELIST decides bosses by itself", !before && StopDeadEntities.handles(tagged("w")), ""); return null; });
+        clear();
+        Path file = Path.of("config/stopdeadentities.json");
+        Files.writeString(file, "{\"excludedEntities\": [\"Creeper\", \" iron golem \", \"minecraft:pig\", \"b@d\", null]}");
+        on(() -> { var f = Config.class.getDeclaredField("instance"); f.setAccessible(true); f.set(null, null);
+            check("hand-edited and older files are understood", Config.get().entityList.equals(Set.of("minecraft:creeper", "minecraft:iron_golem", "minecraft:pig")), Config.get().entityList); return null; });
+    }
+
     private void screen() throws Exception {
         on(() -> { mc().setScreen(ConfigScreen.create(null)); return null; }); ticks(10); shot("6_settings");
+        on(() -> { ((me.shedaniel.clothconfig2.gui.ClothConfigScreen) mc().screen).selectedCategoryIndex = 2; mc().screen.init(mc().getWindow().getGuiScaledWidth(), mc().getWindow().getGuiScaledHeight()); return null; }); ticks(6); shot("7_entity_list");
+        on(() -> { mc().setScreen(com.terraformersmc.modmenu.api.ModMenuApi.createModsScreen(null)); return null; }); ticks(20); shot("8_modmenu");
         on(() -> { mc().setScreen(null); Config c = cfg(Config.Visual.INSTANT, false); c.save(); return null; });
         String json = Files.readString(Path.of("config/stopdeadentities.json"));
         check("settings saved", json.contains("\"visual\": \"INSTANT\"") && json.contains("\"clickThrough\": false"), "");

@@ -2,16 +2,21 @@ package local.stopdeadentities;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.SerializedName;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.resources.Identifier;
 
 public final class Config {
     public enum Visual { VANILLA, FADE, INSTANT }
     public enum Curve { LINEAR, FAST_START, SLOW_START }
+    /** BLACKLIST: everything except the listed entities. WHITELIST: only the listed entities. */
+    public enum ListMode { BLACKLIST, WHITELIST }
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("stopdeadentities.json");
@@ -37,7 +42,10 @@ public final class Config {
 
     public boolean affectPlayers = true;
     public boolean affectBosses = false;
-    public List<String> excludedEntities = new ArrayList<>();
+    public ListMode entityListMode = ListMode.BLACKLIST;
+    /** Full entity IDs, such as minecraft:creeper. Shorter spellings in the file are completed on load. */
+    @SerializedName(value = "entityList", alternate = "excludedEntities")
+    public Set<String> entityList = new TreeSet<>();
 
     public static Config get() {
         if (instance == null) instance = load();
@@ -71,7 +79,16 @@ public final class Config {
     private void sanitize() {
         if (visual == null) visual = Visual.FADE;
         if (fadeCurve == null) fadeCurve = Curve.LINEAR;
-        if (excludedEntities == null) excludedEntities = new ArrayList<>();
+        if (entityListMode == null) entityListMode = ListMode.BLACKLIST;
+        Set<String> ids = new TreeSet<>();
+        if (entityList != null) {
+            for (String entry : entityList) {
+                Identifier id = entry == null ? null : Identifier.tryParse(entry.strip().toLowerCase(Locale.ROOT).replace(' ', '_'));
+                if (id == null || id.getPath().isEmpty()) StopDeadEntities.LOGGER.warn("Ignoring invalid entity ID '{}'", entry);
+                else ids.add(id.toString());
+            }
+        }
+        entityList = ids;
         fadeDelayTicks = Math.clamp(fadeDelayTicks, 0, 19);
         fadeDurationTicks = Math.clamp(fadeDurationTicks, 1, 20);
         soundFadeTicks = Math.clamp(soundFadeTicks, 0, 100);

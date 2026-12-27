@@ -2,7 +2,6 @@
   "stopdeadentities.title": "Stop Dead Entities",
   "stopdeadentities.general": "General",
   "stopdeadentities.sounds": "Sounds",
-  "stopdeadentities.filter": "Which entities",
   "stopdeadentities.ticks": "%s ticks (%s ms)",
   "stopdeadentities.enabled": "Enabled",
   "stopdeadentities.enabled.tip": "Turns the whole mod on or off.",
@@ -34,9 +33,14 @@
   "stopdeadentities.soundPitch": "Lower pitch while fading",
   "stopdeadentities.soundPitch.tip": "Drops the pitch as the sound fades.",
   "stopdeadentities.affectPlayers": "Affect players",
-  "stopdeadentities.affectPlayers.tip": "Apply all of this to dying players too.",
+  "stopdeadentities.affectPlayers.tip": "Blacklist mode only. Apply the mod to dying players too.",
   "stopdeadentities.affectBosses": "Affect bosses",
-  "stopdeadentities.affectBosses.tip": "Apply all of this to the Ender Dragon and Wither.",
-  "stopdeadentities.excluded": "Excluded entities",
-  "stopdeadentities.excluded.tip": "Entity IDs to leave alone, for example minecraft:creeper"
+  "stopdeadentities.affectBosses.tip": "Blacklist mode only. Apply the mod to the Ender Dragon and Wither.",
+  "stopdeadentities.entityList": "Entity list",
+  "stopdeadentities.listMode": "List mode",
+  "stopdeadentities.listMode.BLACKLIST": "Blacklist",
+  "stopdeadentities.listMode.WHITELIST": "Whitelist",
+  "stopdeadentities.listMode.tip": "Blacklist: affects every entity except the ones switched on below. Whitelist: affects only the ones switched on below.",
+  "stopdeadentities.listed": "In list",
+  "stopdeadentities.notListed": "Not in list"
 }
