@@ -25,9 +25,15 @@ Change settings through Mod Menu, or in `config/stopdeadentities.json`.
 
 Fabric Loader 0.18.4+, Fabric API and Java 25. Mod Menu and Cloth Config are needed for the settings screen.
 
+## Download
+
+Get the jar from the [latest release](https://github.com/nmlacker/stop-dead-entities/releases/latest) and put it in your `mods` folder.
+
 ## Building
 
-There is no Gradle build. `build.py` runs `javac` against the jars a Prism Launcher install already has. It expects Minecraft 26.1.2, Fabric Loader 0.19.3, and an instance containing Fabric API, Mod Menu and Cloth Config. It has only been run on Windows.
+With Java 25 and Gradle 9.9 or newer, run `gradle assemble`. The jar is written to `build/libs/`. GitHub Actions does the same for every push, and publishes a release when a version tag is pushed.
+
+`build.py` is an offline alternative that runs `javac` against the jars a Prism Launcher install already has, and is needed for the in-game tests. It expects Minecraft 26.1.2, Fabric Loader 0.19.3, and an instance containing Fabric API, Mod Menu and Cloth Config. It has only been run on Windows.
 
 ```
 set PRISM_DIR=C:\path\to\PrismLauncher
@@ -35,7 +41,7 @@ set PRISM_INSTANCE=My Instance
 python build.py
 ```
 
-The jar is written to `build/`. To run the in-game tests in a hidden window with a separate game folder:
+That jar is written to `build/`. To run the in-game tests in a hidden window with a separate game folder:
 
 ```
 python build.py --test
