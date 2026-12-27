@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "stopdeadentities",
+  "version": "0.1.0",
+  "name": "Stop Dead Entities",
+  "description": "Click through, fade out or instantly hide dying entities, and quiet their leftover sounds. Mob sound fading is inspired by Shut Up Dead Entities by diskree (MIT).",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["local.stopdeadentities.StopDeadEntities"],
+    "modmenu": ["local.stopdeadentities.ModMenuIntegration"]
+  },
+  "mixins": ["stopdeadentities.mixins.json"],
+  "depends": { "fabricloader": ">=0.18.4", "minecraft": "~26.1", "java": ">=25", "fabric-api": "*" },
+  "suggests": { "modmenu": "*", "cloth-config": "*" }
+}

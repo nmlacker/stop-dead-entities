@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "local.stopdeadentities.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["ClientLevelMixin", "EntityRenderDispatcherMixin", "EntityRenderStateMixin", "FabricSubmitNodeCollectionMixin", "LivingEntityMixin", "LivingEntityRendererMixin", "LocalPlayerMixin", "RenderSetupAccessor", "RenderTypeAccessor", "SubmitNodeCollectionMixin", "TextureBindingAccessor"],
+  "injectors": { "defaultRequire": 1 }
+}
