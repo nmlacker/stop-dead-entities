@@ -27,7 +27,10 @@ Fabric Loader 0.18.4+, Fabric API and Java 25. Mod Menu and Cloth Config are nee
 
 ## Download
 
-Get the jar from the [latest release](https://github.com/nmlacker/stop-dead-entities/releases/latest) and put it in your `mods` folder.
+Pick the jar for your Minecraft version and put it in your `mods` folder:
+
+- **26.1.x:** [latest release](https://github.com/nmlacker/stop-dead-entities/releases/latest)
+- **1.21.11:** [0.2.0 for 1.21.11](https://github.com/nmlacker/stop-dead-entities/releases/tag/v0.2.0%2B1.21.11), built from the [1.21.11 branch](https://github.com/nmlacker/stop-dead-entities/tree/1.21.11)
 
 ## Building
 
