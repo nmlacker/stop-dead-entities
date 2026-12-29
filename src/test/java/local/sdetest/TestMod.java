@@ -41,7 +41,7 @@ public final class TestMod implements ClientModInitializer {
     /** Some mods hide the loading overlay early, so also ask for something that only exists once models are loaded. */
     private boolean loaded() {
         if (mc().getOverlay() != null || mc().screen == null) return false;
-        try { mc().getModelManager().getBlockStateModelSet(); return true; } catch (NullPointerException e) { return false; }
+        return mc().getModelManager().getMissingBlockStateModel() != null;
     }
     private Minecraft mc() { return Minecraft.getInstance(); }
     private <T> T on(Callable<T> c) {
@@ -88,7 +88,7 @@ public final class TestMod implements ClientModInitializer {
         on(() -> { mc().options.pauseOnLostFocus = false; mc().setScreen(new TitleScreen()); return null; });
         ticks(20);
         on(() -> { mc().createWorldOpenFlows().createFreshLevel("sde" + System.currentTimeMillis(),
-            new LevelSettings("sde", GameType.SURVIVAL, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT),
+            new LevelSettings("sde", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new net.minecraft.world.level.gamerules.GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT),
             new WorldOptions(1, false, false), WorldPresets::createFlatWorldDimensions, new TitleScreen()); return null; });
         await("world", () -> mc().level != null && mc().player != null && mc().getSingleplayerServer() != null, 90);
         ticks(60);

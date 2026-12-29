@@ -27,28 +27,13 @@ Fabric Loader 0.18.4+, Fabric API and Java 25. Mod Menu and Cloth Config are nee
 
 ## Download
 
-Get the jar from the [latest release](https://github.com/nmlacker/stop-dead-entities/releases/latest) and put it in your `mods` folder.
+This branch is for Minecraft 1.21.11. Get the jar from the [0.2.0 release for 1.21.11](https://github.com/nmlacker/stop-dead-entities/releases/tag/v0.2.0%2B1.21.11) and put it in your `mods` folder with Fabric API. The [main branch](https://github.com/nmlacker/stop-dead-entities) is for 26.1.
 
 ## Building
 
-With Java 25 and Gradle 9.9 or newer, run `gradle assemble`. The jar is written to `build/libs/`. GitHub Actions does the same for every push, and publishes a release when a version tag is pushed.
+With Java 21 or newer and Gradle 9.9 or newer, run `gradle assemble`. The jar is written to `build/libs/`. GitHub Actions does the same for every push, and publishes a release when a version tag is pushed.
 
-`build.py` is an offline alternative that runs `javac` against the jars a Prism Launcher install already has, and is needed for the in-game tests. It expects Minecraft 26.1.2, Fabric Loader 0.19.3, and an instance containing Fabric API, Mod Menu and Cloth Config. It has only been run on Windows.
-
-```
-set PRISM_DIR=C:\path\to\PrismLauncher
-set PRISM_INSTANCE=My Instance
-python build.py
-```
-
-That jar is written to `build/`. To run the in-game tests in a hidden window with a separate game folder:
-
-```
-python build.py --test
-python run_test.py C:\path\to\empty\folder minimal
-```
-
-`run_test.py` replaces the `mods` folder and `options.txt` in the folder you give it, so don't point it at a real instance.
+To run the in-game tests, build with `gradle assemble remapTestModJar`, then see the top of `run_test.py`. They need a Prism Launcher install with a 1.21.11 instance, and have only been run on Windows.
 
 ## Credits
 

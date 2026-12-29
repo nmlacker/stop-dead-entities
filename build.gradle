@@ -1,9 +1,9 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.20.2'
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2'
 }
 
 // fabric.mod.json is the only place the mod version is written.
-version = new groovy.json.JsonSlurper().parse(file('src/main/resources/fabric.mod.json')).version + '+26.1'
+version = new groovy.json.JsonSlurper().parse(file('src/main/resources/fabric.mod.json')).version + '+1.21.11'
 base.archivesName = 'stopdeadentities'
 
 repositories {
@@ -13,18 +13,31 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
-    compileOnly("com.terraformersmc:modmenu:${modmenu_version}") { transitive = false }
-    compileOnly("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") { transitive = false }
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    modCompileOnly("com.terraformersmc:modmenu:${modmenu_version}") { transitive = false }
+    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") { transitive = false }
 }
 
-// src/test is a separate mod that run_test.py loads into a real game, not a unit test suite.
-sourceSets.test.java.srcDirs = []
-sourceSets.test.resources.srcDirs = []
+// src/test is a separate mod that run_test.py loads into a real game, not a unit test suite. Build it with remapTestModJar.
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+
+def testModJar = tasks.register('testModJar', Jar) {
+    from sourceSets.test.output
+    archiveBaseName = 'sdetest'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+tasks.register('remapTestModJar', net.fabricmc.loom.task.RemapJarTask) {
+    inputFile = testModJar.flatMap { it.archiveFile }
+    classpath.from(sourceSets.test.compileClasspath)
+    archiveFileName = 'sdetest.jar'
+    destinationDirectory = layout.buildDirectory.dir('testmod')
+    addNestedDependencies = false
+}
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 25
+    options.release = 21
     options.encoding = 'UTF-8'
 }
 
